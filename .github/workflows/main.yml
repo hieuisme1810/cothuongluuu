@@ -12,10 +12,14 @@ jobs:
           node-version: 22
       - name: Unzip & Build CoThuongLuu.ipa
         run: |
-          unzip -o co_thuong_luu_ios_ipa_kit.zip
-          sed -i '' 's/"Cờ Thượng Lưu"/"Co Thuong Luu"/g' capacitor.config.json
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Unzipping $ZIP_FILE..."
+            unzip -o "$ZIP_FILE"
+          fi
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.appName='Co Thuong Luu'; fs.writeFileSync('capacitor.config.json', JSON.stringify(c,null,2));"
           npm install
-          npx cap add ios
+          npx cap add ios || true
           npx @capacitor/assets generate --ios --iconBackgroundColor '#ffffff' || true
           npx cap sync ios
           PLIST="ios/App/App/Info.plist"
